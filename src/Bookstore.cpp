@@ -10,12 +10,12 @@ void Bookstore::run() {
         else if (cmd == "passwd") Passwd();
         else if (cmd == "useradd") Useradd();
         else if (cmd == "delete") Delete();
-        else if (cmd == "show") Show();
-        else if (cmd == "buy") Buy();
-        else if (cmd == "report") Report();
-        else if (cmd == "select") Select();
-        else if (cmd == "modify") Modify();
-        else if (cmd == "log") Log();
+        // else if (cmd == "show") Show();
+        // else if (cmd == "buy") Buy();
+        // else if (cmd == "report") Report();
+        // else if (cmd == "select") Select();
+        // else if (cmd == "modify") Modify();
+        // else if (cmd == "log") Log();
         else command.invalid();
     }
 }
@@ -130,11 +130,12 @@ void Bookstore::init() {
         std::ifstream f(name, std::ios::binary);
         return f.good();
         };
-    if(file_exists("user.dat")) {
+    if(file_exists(users_file)) {
         users.open();
         return;
     }
-    else users.initialise();
+    users.initialise(users_file);
+    users.open();
     User root("root", "sjtu", "root");
     root.privilege = 7, root.is_login = false;
     int pos = users.write(root);

@@ -13,7 +13,7 @@ std::pair<K, V>& Block<K, V>::back() {
 template<class K, class V>
 Multimap<K, V>::Multimap(const std::string& file_name) : D(file_name) {
     bool exists = file_exists(file_name);
-    if (!exists) D.initialise();
+    if (!exists) D.initialise(file_name);
     D.open();
     if (exists) D.get_info(head, 1);
     else D.write_info(head, 1);
@@ -70,7 +70,7 @@ void Multimap<K, V>::insert(const K& key, const V& value) {
                         tmp.size--;
                         D.update(next_block, i);
                         D.update(tmp, prev);
-                        continue;
+                        return;
                     }
                 }
                 next_block.items[0] = tmp.back(); next_block.size = 1;
@@ -122,25 +122,20 @@ void Multimap<K, V>::erase(const K& key, const V& value) {
 
 template<class K, class V>
 std::vector<std::pair<K, V>> Multimap<K, V>::find(const K& key) {
-    Item item; item.index = key;
-    std::vector<std::pair<K, V>> res;
-    if (head != -1) {
-        int i = head; Block<K, V> tmp;
-        while (i != -1) {
-            D.read(tmp, i);
-            if (strcmp(tmp.front().index, item.index) > 0) break;
-            bool found = 1;
-            item.value = -2147483648;
-            found &= item <= tmp.back();
-            item.value = 2147483647;
-            found &= tmp.front() <= item;
-            if (found) {
-                for (int j = 0; j < tmp.size; j++)
-                    if (strcmp(tmp.items[j].index, item.index) == 0)
-                        res.push_back(tmp.items[j].value);
-            }
-            i = tmp.next;
+    std::vector<std::pair<K, V>> result;
+    Block<K, V> block;
+    for (int id = head; id != -1; id = block.next) {
+        D.read(block, id);
+        if (block.back().first < key) continue;
+        for (int j = 0; j < block.size; j++) {
+            const auto& entry = block.items[j];
+            if (entry.first < key) continue;
+            if (key < entry.first) return result;
+            result.push_back(entry);
         }
     }
-    return res;
+    return result;
 }
+
+template struct Block<std::array<char, 31>, int>;
+template class Multimap<std::array<char, 31>, int>;

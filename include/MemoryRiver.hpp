@@ -19,7 +19,7 @@ public:
     MemoryRiver() = default;
     MemoryRiver(const string& file_name) : file_name(file_name) {}
     void open();
-    void initialise(string FN = "");
+    void initialise(string FN);
     void get_info(int& tmp, int n);
     void write_info(int tmp, int n);
     int write(T& t);

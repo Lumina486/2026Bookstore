@@ -5,7 +5,7 @@
 
 class Command {
 private:
-    int pos;
+    std::size_t pos;
     std::string command;
 public:
     Command() = default;

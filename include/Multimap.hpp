@@ -1,11 +1,12 @@
 #pragma once
 
 #include "MemoryRiver.hpp"
+#include <utility>
 #include <fstream>
 #include <iostream>
 #include <string>
-#include <fstream>
 #include <vector>
+#include <array>
 
 const int IDX_LEN = 65;
 const int B = 200;
@@ -27,7 +28,7 @@ inline bool file_exists(const std::string& name) {
 template<class K, class V>
 class Multimap {
 private:
-    const int info_len = 1;
+    static constexpr int info_len = 1;
     const int sizeofT = sizeof(std::pair<K, V>);
     const std::string data_file;
     int head = -1;

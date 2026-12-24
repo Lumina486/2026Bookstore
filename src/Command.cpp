@@ -1,9 +1,12 @@
 #include "Command.hpp"
 
 bool Command::read() {
-    std::getline(std::cin, command);
-    pos = 0;
-    return !command.empty();
+    while (std::getline(std::cin, command)) {
+        pos = 0;
+        if (command.find_first_not_of(' ') != std::string::npos)
+            return true;
+    }
+    return false;
 }
 
 void Command::invalid() {
