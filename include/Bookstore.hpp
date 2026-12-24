@@ -17,6 +17,7 @@ private:
 public:
     Bookstore() = default;
     void run();
+    void init();
     void Su();
     void Logout();
     void Register();
