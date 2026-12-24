@@ -19,3 +19,8 @@ std::string Command::get() {
     while (pos < command.size() && !isspace(command[pos])) token += command[pos++];
     return token;
 }
+
+bool Command::hasmore() {
+    return command.find_first_not_of(' ', pos)
+           != std::string::npos;
+}

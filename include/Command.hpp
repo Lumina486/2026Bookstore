@@ -9,7 +9,8 @@ private:
     std::string command;
 public:
     Command() = default;
-    bool read();  
+    bool read();
     void invalid();
     std::string get();
+    bool hasmore();
 };

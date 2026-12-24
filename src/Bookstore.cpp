@@ -3,7 +3,10 @@
 void Bookstore::run() {
     while (command.read()) {
         std::string cmd = command.get();
-        if (cmd == "exit" || cmd == "quit") break;
+        if (cmd == "exit" || cmd == "quit") {
+            if(command.hasmore()) command.invalid();
+            else break;
+        }
         else if (cmd == "su") Su();
         else if (cmd == "logout") Logout();
         else if (cmd == "register") Register();
@@ -25,8 +28,8 @@ void Bookstore::Su() {
     std::array<char, 31> user_id_array{}; std::copy(user_id.begin(), user_id.end(), user_id_array.begin());
     auto pos = users_pos.find(user_id_array); if (pos.empty()) return command.invalid();
     User user; users.read(user, pos[0].second);
-    auto password = command.get();
-    if (password.length() > 30 || !charset1_check(password)) return command.invalid();
+    auto password = command.get(); if (password.length() > 30 || !charset1_check(password)) return command.invalid();
+    if(command.hasmore()) return command.invalid();
     if (password.empty()) {
         if (!loginstack.empty() && loginstack.back().privilege > user.privilege) {
             loginstack.push_back(user);
@@ -48,6 +51,7 @@ void Bookstore::Su() {
 }
 
 void Bookstore::Logout() {
+    if(command.hasmore()) return command.invalid();
     if (loginstack.empty()) {
         command.invalid();
     }
@@ -64,6 +68,7 @@ void Bookstore::Register() {
     auto user_id = command.get(); if (user_id.empty() || user_id.length() > 30 || !charset1_check(user_id)) return command.invalid();
     auto password = command.get(); if (password.empty() || password.length() > 30 || !charset1_check(password)) return command.invalid();
     auto username = command.get(); if (username.empty() || username.length() > 30 || !charset3_check(username)) return command.invalid();
+    if(command.hasmore()) return command.invalid();
     std::array<char, 31> user_id_array{}; std::copy(user_id.begin(), user_id.end(), user_id_array.begin());
     if (!users_pos.find(user_id_array).empty()) return command.invalid();
     User new_user(user_id, password, username);
@@ -79,6 +84,7 @@ void Bookstore::Passwd() {
     User user; users.read(user, pos[0].second);
     auto old_password = command.get(); if (old_password.empty() || old_password.length() > 30 || !charset1_check(old_password)) return command.invalid();
     auto new_password = command.get(); if (new_password.length() > 30 || !charset1_check(new_password)) return command.invalid();
+    if(command.hasmore()) return command.invalid();
     if (new_password.empty()) {
         if (loginstack.back().privilege == 7) {
             std::swap(old_password, new_password);
@@ -107,6 +113,7 @@ void Bookstore::Useradd() {
     auto privilege_str = command.get(); if (privilege_str.length() != 1 || !isdigit(privilege_str[0])) return command.invalid();
     int privilege = privilege_str[0] - '0'; if (privilege >= loginstack.back().privilege || (privilege != 1 && privilege != 3)) return command.invalid();
     auto username = command.get(); if (username.empty() || username.length() > 30 || !charset3_check(username)) return command.invalid();
+    if(command.hasmore()) return command.invalid();
     std::array<char, 31> user_id_array{}; std::copy(user_id.begin(), user_id.end(), user_id_array.begin());
     if (!users_pos.find(user_id_array).empty()) return command.invalid();
     User new_user(user_id, password, username); new_user.privilege = privilege;
@@ -117,6 +124,7 @@ void Bookstore::Useradd() {
 void Bookstore::Delete() {
     if (loginstack.empty() || loginstack.back().privilege < 7) return command.invalid();
     auto user_id = command.get(); if (user_id.empty() || user_id.length() > 30 || !charset1_check(user_id)) return command.invalid();
+    if(command.hasmore()) return command.invalid();
     std::array<char, 31> user_id_array{}; std::copy(user_id.begin(), user_id.end(), user_id_array.begin());
     if (login_count.count(user_id)) return command.invalid();
     auto pos = users_pos.find(user_id_array); if (pos.empty()) return command.invalid();
