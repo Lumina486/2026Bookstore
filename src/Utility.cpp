@@ -1,14 +1,12 @@
 #include "Utility.hpp"
 
-bool str30_check(const std::string& str) {
-    if(str.empty() || str.size() > 30) return false;
+bool charset1_check(const std::string& str) {
     for(char c : str) 
         if(!isalnum(c) && c != '_') return false;
     return true;
 }
 
-bool str60_check(const std::string& str) {
-    if(str.empty() || str.size() > 60) return false;
+bool charset2_check(const std::string& str) {
     for(char c : str) 
         if(c < 0x20 || c > 0x7E || c == '"') return false;
     return true;

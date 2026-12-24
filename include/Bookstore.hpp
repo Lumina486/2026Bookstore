@@ -3,6 +3,7 @@
 #include "Command.hpp"
 #include "User.hpp"
 #include "Multimap.hpp"
+#include "Utility.hpp"
 #include <vector>
 #include <map>
 
