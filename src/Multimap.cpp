@@ -139,3 +139,9 @@ std::vector<std::pair<K, V>> Multimap<K, V>::find(const K& key) {
 
 template struct Block<std::array<char, 31>, int>;
 template class Multimap<std::array<char, 31>, int>;
+
+template struct Block<std::array<char, 21>, int>;
+template class Multimap<std::array<char, 21>, int>;
+
+template struct Block<std::array<char, 61>, int>;
+template class Multimap<std::array<char, 61>, int>;
