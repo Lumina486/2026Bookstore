@@ -14,7 +14,7 @@ public:
 
     Book() = default;
 
-    Book(const std::string& _isbn) {
-        std::memcpy(isbn, _isbn.data(), _isbn.size());
-    }
+    Book(const std::string& _isbn);
+    void set_isbn(const std::string& _isbn);
+    void set_author(const std::string& _isbn);
 };
