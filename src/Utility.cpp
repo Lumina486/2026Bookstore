@@ -48,3 +48,9 @@ bool split_keywords(const std::string& str, std::set<std::string>& keyset) {
         i = nxt + 1;
     }
 }
+
+template<std::size_t N>
+std::array<char, N> str2arr(const std::string& str) {
+    std::array<char, N> arr; std::copy(str.begin(), str.end(), arr.begin());
+    return arr;
+}
