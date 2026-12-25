@@ -39,8 +39,8 @@ bool price_get(const std::string& str, double& price) {
 
 bool split_keywords(const std::string& str, std::set<std::string>& keyset) {
     keyset.clear();
-    for (int i = 0; ; ) {
-        int nxt = str.find('|', i);
+    for (std::size_t i = 0; ; ) {
+        auto nxt = str.find('|', i);
         auto key = str.substr(i, nxt - i);
         if (key.empty() || keyset.count(key)) return false;
         keyset.insert(key);
@@ -51,6 +51,12 @@ bool split_keywords(const std::string& str, std::set<std::string>& keyset) {
 
 template<std::size_t N>
 std::array<char, N> str2arr(const std::string& str) {
-    std::array<char, N> arr; std::copy(str.begin(), str.end(), arr.begin());
+    std::array<char, N> arr{}; std::copy(str.begin(), str.end(), arr.begin());
     return arr;
 }
+
+template std::array<char, 21>
+str2arr<21>(const std::string&);
+
+template std::array<char, 61>
+str2arr<61>(const std::string&);

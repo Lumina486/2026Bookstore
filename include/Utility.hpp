@@ -2,10 +2,12 @@
 
 #include <string>
 #include <set>
+#include <array>
+#include <algorithm>
 
-bool charset1_check(const std::string& str);
-bool charset2_check(const std::string& str);
-bool charset3_check(const std::string& str);
+bool charset1_check(const std::string& str); // [UserID], [Password], [CurrentPassword], [NewPassword]
+bool charset2_check(const std::string& str); // [BookName], [Author], [Keyword]
+bool charset3_check(const std::string& str); // [Username]
 bool isbn_check(const std::string& isbn);
 bool price_get(const std::string& str, double& price);
 bool split_keywords(const std::string& str, std::set<std::string>& keyset);

@@ -6,7 +6,9 @@
 #include "Utility.hpp"
 #include "Book.hpp"
 #include <vector>
+#include <iomanip>
 #include <map>
+#include <iostream>
 
 const std::string users_file = "users.dat";
 const std::string users_pos_file = "users_pos.dat";
@@ -39,6 +41,7 @@ public:
     Bookstore() = default;
     void run();
     void init();
+    void print_book(int pos);
     void Su();
     void Logout();
     void Register();

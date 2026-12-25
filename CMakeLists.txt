@@ -14,6 +14,7 @@ add_executable(code
     src/Utility.cpp
     src/MemoryRiver.cpp
     src/Multimap.cpp
+    src/Book.cpp
 )
 
 target_include_directories(code PRIVATE include)
