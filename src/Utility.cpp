@@ -25,7 +25,7 @@ bool isbn_check(const std::string& isbn) {
     return true;
 }
 
-bool price_get(const std::string& str, double& price) {
+bool price_get(const std::string& str, int& price) {
     if (str.empty() || str.size() > 13 || str.find_first_not_of("0123456789.") != std::string::npos) return false;
     auto pos = str.find('.');
     if (pos != std::string::npos) {
@@ -33,7 +33,7 @@ bool price_get(const std::string& str, double& price) {
         if (pos == 0 || len == 0 || len > 2 || str.find('.', pos + 1) != std::string::npos)
             return false;
     }
-    price = std::stod(str);
+    price = std::stod(str) * 100 + 0.5;
     return true;
 }
 

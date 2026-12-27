@@ -24,3 +24,12 @@ void Book::set_keyword(const std::string& _keyword) {
     std::memset(keyword, 0, sizeof keyword);
     std::memcpy(keyword, _keyword.data(), _keyword.size());
 }
+
+void Book::print() const {
+    std::cout << isbn << '\t'
+              << name << '\t'
+              << author << '\t'
+              << keyword << '\t'
+              << price / 100 << '.' << std::setw(2) << std::setfill('0') << price % 100 << '\t'
+              << quantity << std::endl;
+}

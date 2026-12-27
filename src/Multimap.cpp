@@ -137,6 +137,18 @@ std::vector<std::pair<K, V>> Multimap<K, V>::find(const K& key) {
     return result;
 }
 
+template<class K, class V>
+std::vector<std::pair<K, V>> Multimap<K, V>::traverse() {
+    std::vector<std::pair<K, V>> result;
+    Block<K, V> block;
+    for(int id = head; id != -1; id = block.next) {
+        D.read(block, id);
+        for(int i = 0; i < block.size; ++i)
+            result.push_back(block.items[i]);
+    }
+    return result;
+}
+
 template struct Block<std::array<char, 31>, int>;
 template class Multimap<std::array<char, 31>, int>;
 

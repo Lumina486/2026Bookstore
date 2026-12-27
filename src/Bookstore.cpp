@@ -205,21 +205,21 @@ void Bookstore::Modify() {
             if (!price_get(value, new_book.price)) return command.invalid();
         }
         else if (index == "-name") {
-            if(value.length() < 3 || value.front() != '"' || value.back() != '"') return command.invalid();
+            if (value.length() < 3 || value.front() != '"' || value.back() != '"') return command.invalid();
             value = value.substr(1, value.size() - 2);
-            if(!charset2_check(value) || value.empty() || value.length() > 60) return command.invalid();
+            if (!charset2_check(value) || value.empty() || value.length() > 60) return command.invalid();
             new_book.set_name(value);
         }
         else if (index == "-author") {
-            if(value.length() < 3 || value.front() != '"' || value.back() != '"') return command.invalid();
+            if (value.length() < 3 || value.front() != '"' || value.back() != '"') return command.invalid();
             value = value.substr(1, value.size() - 2);
-            if(!charset2_check(value) || value.empty() || value.length() > 60) return command.invalid();
+            if (!charset2_check(value) || value.empty() || value.length() > 60) return command.invalid();
             new_book.set_author(value);
         }
         else if (index == "-keyword") {
-            if(value.length() < 3 || value.front() != '"' || value.back() != '"') return command.invalid();
+            if (value.length() < 3 || value.front() != '"' || value.back() != '"') return command.invalid();
             value = value.substr(1, value.size() - 2);
-            if(!charset2_check(value) || value.empty() || value.length() > 60) return command.invalid();
+            if (!charset2_check(value) || value.empty() || value.length() > 60) return command.invalid();
             if (!split_keywords(value, new_keys)) return command.invalid();
             new_book.set_keyword(value);
         }
@@ -230,10 +230,10 @@ void Bookstore::Modify() {
     replace_index(books_name, old_book.name, new_book.name, book_pos);
     replace_index(books_author, old_book.author, new_book.author, book_pos);
 
-    if(index_set.count("-keyword")) {
+    if (index_set.count("-keyword")) {
         split_keywords(old_book.keyword, old_keys);
         for (const auto& key : old_keys)
-                if (!new_keys.count(key)) books_keyword.erase(str2arr<61>(key), book_pos);
+            if (!new_keys.count(key)) books_keyword.erase(str2arr<61>(key), book_pos);
         for (const auto& key : new_keys)
             if (!old_keys.count(key)) books_keyword.insert(str2arr<61>(key), book_pos);
     }
@@ -241,14 +241,72 @@ void Bookstore::Modify() {
     books.update(new_book, book_pos);
 }
 
-void Bookstore::print_book(int pos) {
-    Book book;
-    books.read(book, pos);
-    std::cout << book.isbn << '\t'
-              << book.name << '\t'
-              << book.author << '\t'
-              << book.keyword << '\t'
-              << std::fixed << std::setprecision(2)
-              << book.price << '\t'
-              << book.quantity << '\n';
+void Bookstore::Show() {
+    if (loginstack.empty() || loginstack.back().privilege < 1) return command.invalid();
+    if (!command.hasmore()) {
+        auto result = books_isbn.traverse();
+        for (const auto& p : result) {
+            Book book;
+            books.read(book, p.second);
+            book.print();
+        }
+        if (result.empty()) std::cout << std::endl;
+    }
+    else {
+        auto arg = command.get();
+        if (command.hasmore()) return command.invalid();
+        auto eq_pos = arg.find('=');
+        if (eq_pos == std::string::npos) return command.invalid();
+        auto index = arg.substr(0, eq_pos), value = arg.substr(eq_pos + 1);
+        if (value.empty()) return command.invalid();
+        std::vector<int> result;
+        if (index == "-ISBN") {
+            if (!isbn_check(value)) return command.invalid();
+            auto isbn_arr = str2arr<21>(value);
+            auto bool_pos = books_isbn.find(isbn_arr);
+            for (const auto& p : bool_pos) result.push_back(p.second);
+        }
+        else if (index == "-name") {
+            if (value.length() < 3 || value.front() != '"' || value.back() != '"') return command.invalid();
+            value = value.substr(1, value.size() - 2);
+            if (value.length() > 60 || !charset2_check(value)) return command.invalid();
+            auto name_arr = str2arr<61>(value);
+            auto bool_pos = books_name.find(name_arr);
+            for (const auto& p : bool_pos) result.push_back(p.second);
+        }
+        else if (index == "-author") {
+            if (value.length() < 3 || value.front() != '"' || value.back() != '"') return command.invalid();
+            value = value.substr(1, value.size() - 2);
+            if (value.length() > 60 || !charset2_check(value)) return command.invalid();
+            auto author_arr = str2arr<61>(value);
+            auto bool_pos = books_author.find(author_arr);
+            for (const auto& p : bool_pos) result.push_back(p.second);
+        }
+        else if (index == "-keyword") {
+            if (value.length() < 3 || value.front() != '"' || value.back() != '"') return command.invalid();
+            value = value.substr(1, value.size() - 2);
+            if (value.find('|') != std::string::npos) return command.invalid();
+            if (value.length() > 60 || !charset2_check(value)) return command.invalid();
+            auto keyword_arr = str2arr<61>(value);
+            auto bool_pos = books_keyword.find(keyword_arr);
+            for (const auto& p : bool_pos) result.push_back(p.second);
+        }
+        else return command.invalid();
+        std::vector<Book> show_books;
+        for (const auto& pos : result) {
+            Book book;
+            books.read(book, pos);
+            show_books.push_back(book);
+        }
+        std::sort(show_books.begin(), show_books.end(), [](const Book& a, const Book& b) {
+            return std::string(a.isbn) < std::string(b.isbn);
+            });
+        for (const auto& book : show_books)
+            book.print();
+        if (result.empty()) std::cout << std::endl;
+    }
+}
+
+void Bookstore::Buy() {
+
 }

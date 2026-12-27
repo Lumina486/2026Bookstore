@@ -39,4 +39,5 @@ public:
     void insert(const K& key, const V& value);
     void erase(const K& key, const V& value);
     std::vector<std::pair<K, V>> find(const K& key);
+    std::vector<std::pair<K, V>> traverse();
 };

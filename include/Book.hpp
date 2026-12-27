@@ -3,6 +3,8 @@
 #include <set>
 #include <string>
 #include <cstring>
+#include <iostream>
+#include <iomanip>
 
 class Book {
 public:
@@ -10,7 +12,7 @@ public:
     char name[61]{};
     char author[61]{};
     char keyword[61]{};
-    double price = 0;
+    int price = 0;
     int quantity = 0;
 
     Book() = default;
@@ -20,4 +22,5 @@ public:
     void set_name(const std::string& _name);
     void set_author(const std::string& _isbn);
     void set_keyword(const std::string& _keyword);
+    void print() const;
 };
