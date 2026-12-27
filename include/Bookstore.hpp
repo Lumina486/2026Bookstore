@@ -41,7 +41,6 @@ public:
     Bookstore() = default;
     void run();
     void init();
-    void print_book(int pos);
     void Su();
     void Logout();
     void Register();
@@ -54,4 +53,5 @@ public:
     void Select();
     void Modify();
     void Log();
+    void Import();
 };

@@ -14,10 +14,11 @@ void Bookstore::run() {
         else if (cmd == "useradd") Useradd();
         else if (cmd == "delete") Delete();
         else if (cmd == "show") Show();
-        // else if (cmd == "buy") Buy();
+        else if (cmd == "buy") Buy();
         // else if (cmd == "report") Report();
         else if (cmd == "select") Select();
         else if (cmd == "modify") Modify();
+        else if (cmd == "import") Import();
         // else if (cmd == "log") Log();
         else command.invalid();
     }
@@ -307,6 +308,35 @@ void Bookstore::Show() {
     }
 }
 
-void Bookstore::Buy() {
+void Bookstore::Import() {
+    if (loginstack.empty() || loginstack.back().privilege < 3) return command.invalid();
+    int pos = loginstack.back().book_pos;
+    if (pos == -1) return command.invalid();
+    long long quantity = 0, cost = 0;
+    if (!quantity_get(command.get(), quantity) || quantity <= 0) return command.invalid();
+    if (!price_get(command.get(), cost) || cost <= 0) return command.invalid();
+    if (command.hasmore()) return command.invalid();
+    Book book;
+    books.read(book, pos);
+    book.quantity += quantity;
+    books.update(book, pos);
+}
 
+void Bookstore::Buy() {
+    if (loginstack.empty() || loginstack.back().privilege < 1) return command.invalid();
+    auto isbn = command.get(); if (isbn.empty() || !isbn_check(isbn)) return command.invalid();
+    long long quantity; if (!quantity_get(command.get(), quantity) || quantity <= 0) return command.invalid();
+    if (command.hasmore()) return command.invalid();
+
+    auto result = books_isbn.find(str2arr<21>(isbn));
+    if (result.empty()) return command.invalid();
+    int pos = result.front().second;
+    Book book; books.read(book, pos);
+    if (quantity > book.quantity) return command.invalid();
+
+    book.quantity -= quantity;
+    books.update(book, pos);
+
+    long long total = book.price * quantity;
+    std::cout << total / 100 << '.' << std::setw(2) << std::setfill('0') << total % 100 << std::endl;
 }

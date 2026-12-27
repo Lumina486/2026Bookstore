@@ -12,8 +12,8 @@ public:
     char name[61]{};
     char author[61]{};
     char keyword[61]{};
-    int price = 0;
-    int quantity = 0;
+    long long price = 0;
+    long long quantity = 0;
 
     Book() = default;
 
