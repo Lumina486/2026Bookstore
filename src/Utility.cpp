@@ -27,7 +27,8 @@ bool isbn_check(const std::string& isbn) {
 
 bool quantity_get(const std::string& str, long long& quantity) {
     if (str.empty() || str.size() > 10 || str.find_first_not_of("0123456789") != std::string::npos) return false;
-    quantity = std::stoi(str);
+    if (str.size() > 1 && str.front() == '0') return false;
+    quantity = std::stoll(str);
     return true;
 }
 
@@ -36,9 +37,10 @@ bool price_get(const std::string& str, long long& price) {
     auto pos = str.find('.');
     if (pos != std::string::npos) {
         auto len = str.size() - pos - 1;
-        if (pos == 0 || len == 0 || len > 2 || str.find('.', pos + 1) != std::string::npos)
-            return false;
+        if (pos == 0 || len == 0 || len > 2 || str.find('.', pos + 1) != std::string::npos) return false;
+        if (pos > 1 && str.front() == '0') return false;
     }
+    else if (str.size() > 1 && str.front() == '0') return false;
     price = std::stod(str) * 100 + 0.5;
     return true;
 }
