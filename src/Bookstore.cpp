@@ -139,13 +139,17 @@ void Bookstore::init() {
         std::ifstream f(name, std::ios::binary);
         return f.good();
         };
+
     if (file_exists(users_file)) {
         users.open();
         books.open();
+        trades.open();
         return;
     }
+    trades.initialise(trades_file);
     books.initialise(books_file);
     users.initialise(users_file);
+    trades.open();
     books.open();
     users.open();
     User root("root", "sjtu", "root");
@@ -255,6 +259,10 @@ void Bookstore::Show() {
     }
     else {
         auto arg = command.get();
+        if (arg == "finance") {
+            Show_Finance();
+            return;
+        }
         if (command.hasmore()) return command.invalid();
         auto eq_pos = arg.find('=');
         if (eq_pos == std::string::npos) return command.invalid();
@@ -320,6 +328,8 @@ void Bookstore::Import() {
     books.read(book, pos);
     book.quantity += quantity;
     books.update(book, pos);
+
+    record_trade(-cost);
 }
 
 void Bookstore::Buy() {
@@ -327,7 +337,6 @@ void Bookstore::Buy() {
     auto isbn = command.get(); if (isbn.empty() || !isbn_check(isbn)) return command.invalid();
     long long quantity; if (!quantity_get(command.get(), quantity) || quantity <= 0) return command.invalid();
     if (command.hasmore()) return command.invalid();
-
     auto result = books_isbn.find(str2arr<21>(isbn));
     if (result.empty()) return command.invalid();
     int pos = result.front().second;
@@ -336,7 +345,41 @@ void Bookstore::Buy() {
 
     book.quantity -= quantity;
     books.update(book, pos);
-
     long long total = book.price * quantity;
     std::cout << total / 100 << '.' << std::setw(2) << std::setfill('0') << total % 100 << std::endl;
+
+    record_trade(total);
+}
+
+void Bookstore::record_trade(long long money) {
+    int n = 0; trades.get_info(n, 1);
+    Trade t;
+    if (n > 0) trades.read(t, n - 1);
+    if (money > 0) t.in += money;
+    if (money < 0) t.out -= money;
+
+    trades.write(t);
+    trades.write_info(n + 1, 1);
+}
+
+void Bookstore::Show_Finance() {
+    if (loginstack.empty() || loginstack.back().privilege < 7) return command.invalid();
+    int n = 0; trades.get_info(n, 1);
+    long long cnt = n;
+    if (command.hasmore()) {
+        if (!quantity_get(command.get(), cnt) || command.hasmore() || cnt > n) return command.invalid();
+        if (cnt == 0) {
+            std::cout << '\n';
+            return;
+        }
+    }
+
+    Trade t{}, end{};
+    if (cnt < n) trades.read(t, n - cnt - 1);
+    if (n > 0) trades.read(end, n - 1);
+    t.in = end.in - t.in;
+    t.out = end.out - t.out;
+
+    std::cout << "+ " << t.in / 100 << '.' << std::setw(2) << std::setfill('0') << t.in % 100
+        << " - " << t.out / 100 << '.' << std::setw(2) << std::setfill('0') << t.out % 100 << std::endl;
 }

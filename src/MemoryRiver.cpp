@@ -2,6 +2,7 @@
 #include "Multimap.hpp"
 #include "User.hpp"
 #include "Book.hpp"
+#include "Trade.hpp"
 #include <array>
 
 template<class T, int info_len>
@@ -55,6 +56,7 @@ void MemoryRiver<T, info_len>::read(T& t, const int index) {
 
 template class MemoryRiver<Book, 1>;
 template class MemoryRiver<User, 1>;
+template class MemoryRiver<Trade, 1>;
 template class MemoryRiver<Block<std::array<char, 31>, int>, 1>;
 template class MemoryRiver<Block<std::array<char, 21>, int>, 1>;
 template class MemoryRiver<Block<std::array<char, 61>, int>, 1>;

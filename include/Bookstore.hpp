@@ -5,6 +5,7 @@
 #include "Multimap.hpp"
 #include "Utility.hpp"
 #include "Book.hpp"
+#include "Trade.hpp"
 #include <vector>
 #include <iomanip>
 #include <map>
@@ -17,6 +18,7 @@ const std::string books_isbn_file = "books_isbn.dat";
 const std::string books_name_file = "books_name.dat";
 const std::string books_author_file = "books_author.dat";
 const std::string books_keyword_file = "books_keyword.dat";
+const std::string trades_file = "trades.dat";
 class Bookstore {
 private:
     Command command;
@@ -37,6 +39,7 @@ private:
     Multimap<std::array<char, 61>, int> books_name{ books_name_file };
     Multimap<std::array<char, 61>, int> books_author{ books_author_file };
     Multimap<std::array<char, 61>, int> books_keyword{ books_keyword_file };
+    MemoryRiver<Trade, 1> trades{trades_file};
 public:
     Bookstore() = default;
     void run();
@@ -49,9 +52,10 @@ public:
     void Delete();
     void Show();
     void Buy();
-    void Report();
+    void Show_Finance();
     void Select();
     void Modify();
     void Log();
     void Import();
+    void record_trade(long long money);
 };
