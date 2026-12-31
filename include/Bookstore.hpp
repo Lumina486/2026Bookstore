@@ -57,5 +57,5 @@ public:
     void Modify();
     void Import();
     void Report();
-    void Bookstore::record_trade(long long money);
+    void record_trade(long long money);
 };

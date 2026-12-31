@@ -4,7 +4,6 @@ bool Command::read() {
     while (std::cin) {
         command.clear();
         pos = 0;
-        bool valid = true;
         char c;
         while (std::cin.get(c) && c != '\n' && c != '\r') command += c;
         if (hasmore()) return true;
