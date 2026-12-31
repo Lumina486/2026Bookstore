@@ -2,7 +2,7 @@
 #include "Multimap.hpp"
 #include "User.hpp"
 #include "Book.hpp"
-#include "Trade.hpp"
+#include "Log.hpp"
 #include <array>
 
 template<class T, int info_len>

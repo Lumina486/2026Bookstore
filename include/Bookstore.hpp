@@ -5,7 +5,7 @@
 #include "Multimap.hpp"
 #include "Utility.hpp"
 #include "Book.hpp"
-#include "Trade.hpp"
+#include "Log.hpp"
 #include <vector>
 #include <iomanip>
 #include <map>
@@ -55,7 +55,7 @@ public:
     void Show_Finance();
     void Select();
     void Modify();
-    void Log();
     void Import();
-    void record_trade(long long money);
+    void Report();
+    void Bookstore::record_trade(long long money);
 };

@@ -15,7 +15,7 @@ void Bookstore::run() {
         else if (cmd == "delete") Delete();
         else if (cmd == "show") Show();
         else if (cmd == "buy") Buy();
-        // else if (cmd == "report") Report();
+        else if (cmd == "report") Report();
         else if (cmd == "select") Select();
         else if (cmd == "modify") Modify();
         else if (cmd == "import") Import();
@@ -382,4 +382,24 @@ void Bookstore::Show_Finance() {
 
     std::cout << "+ " << t.in / 100 << '.' << std::setw(2) << std::setfill('0') << t.in % 100
         << " - " << t.out / 100 << '.' << std::setw(2) << std::setfill('0') << t.out % 100 << std::endl;
+}
+
+void Bookstore::Report() {
+    if (loginstack.empty() || loginstack.back().privilege < 7) return command.invalid();
+    if (!command.hasmore()) return command.invalid();
+    auto arg = command.get();
+    if (command.hasmore()) return command.invalid();
+
+    if (arg == "finance") {
+
+    }
+    else if(arg == "employee") {
+
+    }
+    else if (arg == "commodity") {
+
+    }
+    else {
+        command.invalid();
+    }
 }
