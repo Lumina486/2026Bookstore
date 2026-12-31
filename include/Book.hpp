@@ -5,22 +5,20 @@
 #include <cstring>
 #include <iostream>
 #include <iomanip>
+#include <array>
+#include "Utility.hpp"
 
 class Book {
 public:
-    char isbn[21]{};
-    char name[61]{};
-    char author[61]{};
-    char keyword[61]{};
+    std::array<char, 21> isbn{};
+    std::array<char, 61> name{};
+    std::array<char, 61> author{};
+    std::array<char, 61> keyword{};
     long long price = 0;
     long long quantity = 0;
 
     Book() = default;
 
     Book(const std::string& _isbn);
-    void set_isbn(const std::string& _isbn);
-    void set_name(const std::string& _name);
-    void set_author(const std::string& _isbn);
-    void set_keyword(const std::string& _keyword);
     void print() const;
 };

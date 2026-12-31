@@ -26,7 +26,7 @@ void Bookstore::run() {
 
 void Bookstore::Su() {
     auto user_id = command.get(); if (user_id.empty() || user_id.length() > 30 || !charset1_check(user_id)) return command.invalid();
-    std::array<char, 31> user_id_array{}; std::copy(user_id.begin(), user_id.end(), user_id_array.begin());
+    auto user_id_array = str2arr<31>(user_id);
     auto pos = users_pos.find(user_id_array); if (pos.empty()) return command.invalid();
     User user; users.read(user, pos[0].second);
     auto password = command.get(); if (password.length() > 30 || !charset1_check(password)) return command.invalid();
@@ -70,7 +70,7 @@ void Bookstore::Register() {
     auto password = command.get(); if (password.empty() || password.length() > 30 || !charset1_check(password)) return command.invalid();
     auto username = command.get(); if (username.empty() || username.length() > 30 || !charset3_check(username)) return command.invalid();
     if (command.hasmore()) return command.invalid();
-    std::array<char, 31> user_id_array{}; std::copy(user_id.begin(), user_id.end(), user_id_array.begin());
+    auto user_id_array = str2arr<31>(user_id);
     if (!users_pos.find(user_id_array).empty()) return command.invalid();
     User new_user(user_id, password, username);
     auto pos = users.write(new_user);
@@ -80,7 +80,7 @@ void Bookstore::Register() {
 void Bookstore::Passwd() {
     if (loginstack.empty()) return command.invalid();
     auto user_id = command.get(); if (user_id.empty() || user_id.length() > 30 || !charset1_check(user_id)) return command.invalid();
-    std::array<char, 31> user_id_array{}; std::copy(user_id.begin(), user_id.end(), user_id_array.begin());
+    auto user_id_array = str2arr<31>(user_id);
     auto pos = users_pos.find(user_id_array); if (pos.empty()) return command.invalid();
     User user; users.read(user, pos[0].second);
     auto old_password = command.get(); if (old_password.empty() || old_password.length() > 30 || !charset1_check(old_password)) return command.invalid();
@@ -115,7 +115,7 @@ void Bookstore::Useradd() {
     int privilege = privilege_str[0] - '0'; if (privilege >= loginstack.back().privilege || (privilege != 1 && privilege != 3)) return command.invalid();
     auto username = command.get(); if (username.empty() || username.length() > 30 || !charset3_check(username)) return command.invalid();
     if (command.hasmore()) return command.invalid();
-    std::array<char, 31> user_id_array{}; std::copy(user_id.begin(), user_id.end(), user_id_array.begin());
+    auto user_id_array = str2arr<31>(user_id);
     if (!users_pos.find(user_id_array).empty()) return command.invalid();
     User new_user(user_id, password, username); new_user.privilege = privilege;
     auto pos = users.write(new_user);
@@ -126,7 +126,7 @@ void Bookstore::Delete() {
     if (loginstack.empty() || loginstack.back().privilege < 7) return command.invalid();
     auto user_id = command.get(); if (user_id.empty() || user_id.length() > 30 || !charset1_check(user_id)) return command.invalid();
     if (command.hasmore()) return command.invalid();
-    std::array<char, 31> user_id_array{}; std::copy(user_id.begin(), user_id.end(), user_id_array.begin());
+    auto user_id_array = str2arr<31>(user_id);
     if (login_count.count(user_id)) return command.invalid();
     auto pos = users_pos.find(user_id_array); if (pos.empty()) return command.invalid();
     User user; users.read(user, pos[0].second);
@@ -153,7 +153,7 @@ void Bookstore::init() {
     books.open();
     users.open();
     User root("root", "sjtu", "root");
-    root.privilege = 7, root.is_login = false;
+    root.privilege = 7;
     int pos = users.write(root);
     std::array<char, 31> key{ "root" };
     users_pos.insert(key, pos);
@@ -203,8 +203,8 @@ void Bookstore::Modify() {
         index_set.insert(index);
 
         if (index == "-ISBN") {
-            if (!isbn_check(value) || value == old_book.isbn || !books_isbn.find(str2arr<21>(value)).empty()) return command.invalid();
-            new_book.set_isbn(value);
+            if (!isbn_check(value) || value == old_book.isbn.data() || !books_isbn.find(str2arr<21>(value)).empty()) return command.invalid();
+            new_book.isbn = str2arr<21>(value);
         }
         else if (index == "-price") {
             if (!price_get(value, new_book.price)) return command.invalid();
@@ -213,30 +213,30 @@ void Bookstore::Modify() {
             if (value.length() < 3 || value.front() != '"' || value.back() != '"') return command.invalid();
             value = value.substr(1, value.size() - 2);
             if (!charset2_check(value) || value.empty() || value.length() > 60) return command.invalid();
-            new_book.set_name(value);
+            new_book.name = str2arr<61>(value);
         }
         else if (index == "-author") {
             if (value.length() < 3 || value.front() != '"' || value.back() != '"') return command.invalid();
             value = value.substr(1, value.size() - 2);
             if (!charset2_check(value) || value.empty() || value.length() > 60) return command.invalid();
-            new_book.set_author(value);
+            new_book.author = str2arr<61>(value);
         }
         else if (index == "-keyword") {
             if (value.length() < 3 || value.front() != '"' || value.back() != '"') return command.invalid();
             value = value.substr(1, value.size() - 2);
             if (!charset2_check(value) || value.empty() || value.length() > 60) return command.invalid();
             if (!split_keywords(value, new_keys)) return command.invalid();
-            new_book.set_keyword(value);
+            new_book.keyword = str2arr<61>(value);
         }
         else return command.invalid();
     }
 
-    replace_index(books_isbn, old_book.isbn, new_book.isbn, book_pos);
-    replace_index(books_name, old_book.name, new_book.name, book_pos);
-    replace_index(books_author, old_book.author, new_book.author, book_pos);
+    replace_index(books_isbn, old_book.isbn.data(), new_book.isbn.data(), book_pos);
+    replace_index(books_name, old_book.name.data(), new_book.name.data(), book_pos);
+    replace_index(books_author, old_book.author.data(), new_book.author.data(), book_pos);
 
     if (index_set.count("-keyword")) {
-        split_keywords(old_book.keyword, old_keys);
+        split_keywords(old_book.keyword.data(), old_keys);
         for (const auto& key : old_keys)
             if (!new_keys.count(key)) books_keyword.erase(str2arr<61>(key), book_pos);
         for (const auto& key : new_keys)
@@ -308,7 +308,7 @@ void Bookstore::Show() {
             show_books.push_back(book);
         }
         std::sort(show_books.begin(), show_books.end(), [](const Book& a, const Book& b) {
-            return std::string(a.isbn) < std::string(b.isbn);
+            return a.isbn < b.isbn;
             });
         for (const auto& book : show_books)
             book.print();

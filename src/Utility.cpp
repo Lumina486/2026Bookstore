@@ -63,6 +63,9 @@ std::array<char, N> str2arr(const std::string& str) {
     return arr;
 }
 
+template std::array<char, 31>
+str2arr<31>(const std::string&);
+
 template std::array<char, 21>
 str2arr<21>(const std::string&);
 
