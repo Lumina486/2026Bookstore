@@ -60,3 +60,4 @@ template class MemoryRiver<Trade, 1>;
 template class MemoryRiver<Block<std::array<char, 31>, int>, 1>;
 template class MemoryRiver<Block<std::array<char, 21>, int>, 1>;
 template class MemoryRiver<Block<std::array<char, 61>, int>, 1>;
+template class MemoryRiver<Log_Record, 1>;

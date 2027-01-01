@@ -71,3 +71,9 @@ str2arr<21>(const std::string&);
 
 template std::array<char, 61>
 str2arr<61>(const std::string&);
+
+template std::array<char, 16>
+str2arr<16>(const std::string&);
+
+template std::array<char, 301>
+str2arr<301>(const std::string&);

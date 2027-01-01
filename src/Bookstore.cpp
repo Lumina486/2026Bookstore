@@ -19,7 +19,7 @@ void Bookstore::run() {
         else if (cmd == "select") Select();
         else if (cmd == "modify") Modify();
         else if (cmd == "import") Import();
-        // else if (cmd == "log") Log();
+        else if (cmd == "log") Log();
         else command.invalid();
     }
 }
@@ -37,7 +37,7 @@ void Bookstore::Su() {
             login_count[user_id]++;
         }
         else {
-            command.invalid();
+            return command.invalid();
         }
     }
     else {
@@ -46,21 +46,23 @@ void Bookstore::Su() {
             login_count[user_id]++;
         }
         else {
-            command.invalid();
+            return command.invalid();
         }
     }
+    record_log("su", user_id);
 }
 
 void Bookstore::Logout() {
     if (command.hasmore()) return command.invalid();
     if (loginstack.empty()) {
-        command.invalid();
+        return command.invalid();
     }
     else {
         std::string user_id(loginstack.back().user_id);
         if (!--login_count[user_id]) {
             login_count.erase(user_id);
         }
+        record_log("logout", user_id);
         loginstack.pop_back();
     }
 }
@@ -75,6 +77,7 @@ void Bookstore::Register() {
     User new_user(user_id, password, username);
     auto pos = users.write(new_user);
     users_pos.insert(user_id_array, pos);
+    record_log("register", user_id, username);
 }
 
 void Bookstore::Passwd() {
@@ -93,7 +96,7 @@ void Bookstore::Passwd() {
             users.update(user, pos[0].second);
         }
         else {
-            command.invalid();
+            return command.invalid();
         }
     }
     else {
@@ -102,9 +105,10 @@ void Bookstore::Passwd() {
             users.update(user, pos[0].second);
         }
         else {
-            command.invalid();
+            return command.invalid();
         }
     }
+    record_log("passwd", user_id);
 }
 
 void Bookstore::Useradd() {
@@ -120,6 +124,7 @@ void Bookstore::Useradd() {
     User new_user(user_id, password, username); new_user.privilege = privilege;
     auto pos = users.write(new_user);
     users_pos.insert(user_id_array, pos);
+    record_log("useradd", user_id, "Username=" + username + " Privilege=" + std::to_string(privilege));
 }
 
 void Bookstore::Delete() {
@@ -132,6 +137,7 @@ void Bookstore::Delete() {
     User user; users.read(user, pos[0].second);
     // users.erase(pos[0].second);
     users_pos.erase(user_id_array, pos[0].second);
+    record_log("delete", user_id);
 }
 
 void Bookstore::init() {
@@ -141,14 +147,17 @@ void Bookstore::init() {
         };
 
     if (file_exists(users_file)) {
+        logs.open();
         users.open();
         books.open();
         trades.open();
         return;
     }
+    logs.initialise(logs_file);
     trades.initialise(trades_file);
     books.initialise(books_file);
     users.initialise(users_file);
+    logs.open();
     trades.open();
     books.open();
     users.open();
@@ -167,7 +176,6 @@ void Bookstore::Select() {
     auto result = books_isbn.find(isbn_arr);
     if (!result.empty()) {
         loginstack.back().book_pos = result.front().second;
-        return;
     }
     else {
         Book book(isbn);
@@ -175,6 +183,7 @@ void Bookstore::Select() {
         books_isbn.insert(isbn_arr, pos);
         loginstack.back().book_pos = pos;
     }
+    record_log("select", isbn);
 }
 
 template<std::size_t N>
@@ -193,9 +202,12 @@ void Bookstore::Modify() {
     Book new_book = old_book;
     std::set<std::string> index_set;
     std::set<std::string> old_keys, new_keys;
+    std::string detail;
 
     while (command.hasmore()) {
         auto arg = command.get();
+        if (!detail.empty()) detail += " ";
+        detail += arg;
         auto eq_pos = arg.find('=');
         if (eq_pos == std::string::npos) return command.invalid();
         auto index = arg.substr(0, eq_pos), value = arg.substr(eq_pos + 1);
@@ -244,6 +256,7 @@ void Bookstore::Modify() {
     }
 
     books.update(new_book, book_pos);
+    record_log("modify", old_book.isbn.data(), detail);
 }
 
 void Bookstore::Show() {
@@ -329,7 +342,7 @@ void Bookstore::Import() {
     book.quantity += quantity;
     books.update(book, pos);
 
-    record_trade(-cost);
+    record_trade(book.isbn.data(), -quantity, -cost);
 }
 
 void Bookstore::Buy() {
@@ -348,18 +361,19 @@ void Bookstore::Buy() {
     long long total = book.price * quantity;
     std::cout << total / 100 << '.' << std::setw(2) << std::setfill('0') << total % 100 << std::endl;
 
-    record_trade(total);
+    record_trade(isbn, quantity, total);
 }
 
-void Bookstore::record_trade(long long money) {
-    int n = 0; trades.get_info(n, 1);
+void Bookstore::record_trade(const std::string& isbn, long long quantity, long long money) {
+    int n = 0;
+    trades.get_info(n, 1);
     Trade t;
     if (n > 0) trades.read(t, n - 1);
     if (money > 0) t.in += money;
     if (money < 0) t.out -= money;
-
     trades.write(t);
     trades.write_info(n + 1, 1);
+    record_log(quantity < 0 ? "import" : "buy", isbn, "", quantity, money);
 }
 
 void Bookstore::Show_Finance() {
@@ -390,16 +404,84 @@ void Bookstore::Report() {
     auto arg = command.get();
     if (command.hasmore()) return command.invalid();
 
-    if (arg == "finance") {
+    if (arg == "finance") Report_Finance();
+    else if (arg == "employee") Report_Employee();
+    else return command.invalid();
+}
 
-    }
-    else if(arg == "employee") {
+void Bookstore::Report_Employee() {
+    print_logs(true);
+}
 
-    }
-    else if (arg == "commodity") {
+void Bookstore::Log() {
+    if (loginstack.empty() || loginstack.back().privilege < 7) return command.invalid();
+    print_logs();
+}
 
+void Bookstore::record_log(const std::string& action, const std::string& target, const std::string& detail, long long quantity, long long money) {
+    Log_Record t{};
+    if (!loginstack.empty()) {
+        const auto& user = loginstack.back();
+        t.user_id = str2arr<31>(user.user_id);
+        t.privilege = user.privilege;
     }
-    else {
-        command.invalid();
+    t.action = str2arr<16>(action);
+    t.target = str2arr<31>(target);
+    t.detail = str2arr<301>(detail);
+    t.quantity = quantity;
+    t.money = money;
+
+    int pos = logs.write(t);
+    logs.write_info(pos + 1, 1);
+}
+
+void Bookstore::Report_Finance() {
+    int n = 0, id = 0;
+    logs.get_info(n, 1);
+
+    std::cout << "| ID | UserID | Type | ISBN | Quantity | Amount |\n"
+        << "| ---: | --- | --- | --- | ---: | ---: |\n";
+    for (int i = 0; i < n; ++i) {
+        Log_Record r{};
+        logs.read(r, i);
+        std::string action = r.action.data();
+        if (action != "buy" && action != "import") continue;
+
+        std::cout << "| " << ++id
+            << " | " << r.user_id.data() 
+            << " | " << action
+            << " | " << r.target.data() 
+            << " | " << std::abs(r.quantity)
+            << " | " << (r.money < 0 ? "-" : "") << std::abs(r.money / 100) << '.' << std::setw(2) << std::setfill('0') << std::abs(r.money % 100)
+            << " |\n";
+    }
+}
+
+void Bookstore::print_logs(bool employee_only) {
+    int n = 0, id = 0;
+    logs.get_info(n, 1);
+
+    std::cout << "| ID | UserID | Privilege | Action | Target | Detail | Quantity | Amount |\n"
+              << "| ---: | --- | ---: | --- | --- | --- | ---: | ---: |\n";
+    for (int i = 0; i < n; ++i) {
+        Log_Record r{};
+        logs.read(r, i);
+        if (employee_only && r.privilege != 3) continue;
+
+        std::string action = r.action.data();
+        std::cout << "| " << ++id
+                  << " | " << (r.user_id[0] ? r.user_id.data() : "Guest")
+                  << " | " << r.privilege
+                  << " | " << action
+                  << " | " << r.target.data()
+                  << " | " << r.detail.data();
+        if (action == "buy" || action == "import") {
+            std::cout << " | " << std::abs(r.quantity)
+                      << " | " << (r.money < 0 ? "-" : "") << std::abs(r.money / 100) << '.' << std::setw(2) << std::setfill('0') << std::abs(r.money % 100)
+                      << " |\n";
+        }
+        else {
+            std::cout << " | - | - |\n";
+        }
     }
 }
