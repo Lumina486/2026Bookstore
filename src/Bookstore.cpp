@@ -147,6 +147,7 @@ void Bookstore::init() {
         };
 
     if (file_exists(users_file)) {
+        if (!file_exists(logs_file)) logs.initialise(logs_file);
         logs.open();
         users.open();
         books.open();
