@@ -442,7 +442,7 @@ void Bookstore::Report_Finance() {
 
     std::cout << "| ID | UserID | Type | ISBN | Quantity | Amount |\n"
         << "| ---: | --- | --- | --- | ---: | ---: |\n";
-    for (int i = 0; i < n; ++i) {
+    for (int i = 0; i < n; i++) {
         Log_Record r{};
         logs.read(r, i);
         std::string action = r.action.data();
@@ -464,7 +464,7 @@ void Bookstore::print_logs(bool employee_only) {
 
     std::cout << "| ID | UserID | Privilege | Action | Target | Detail | Quantity | Amount |\n"
               << "| ---: | --- | ---: | --- | --- | --- | ---: | ---: |\n";
-    for (int i = 0; i < n; ++i) {
+    for (int i = 0; i < n; i++) {
         Log_Record r{};
         logs.read(r, i);
         if (employee_only && r.privilege != 3) continue;
